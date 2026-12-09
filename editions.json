@@ -3,6 +3,40 @@
   "book_id": "1",
   "editions": [
     {
+      "edition_id": "27",
+      "language": "de",
+      "kinds": [
+        "human"
+      ],
+      "title": "KI ins eigene Produkt",
+      "subtitle": "Wie Software mit KI Aufgaben übernimmt.",
+      "author": "Stanislaus Hees",
+      "published": "2026-12-09",
+      "page_count": 243,
+      "downloads": {
+        "human_pdf": {
+          "file": "de/downloads/27/KI_ins_eigene_Produkt_Ausgabe27.pdf",
+          "sha256": "e643af542e8e82a0481db5c75eb6ab8b97b676717c7aa7e0e365c5a824ce2de4",
+          "bytes": 1851575
+        },
+        "recordings_zip": {
+          "url": "https://github.com/teydra/ai-in-your-product/releases/download/de-27/KI_ins_eigene_Produkt_Aufnahmen_Ausgabe27.zip",
+          "sha256": "92ae0a42a35393df58664fc3da68888e7974f9750ee9c05b95303973c4c99598",
+          "bytes": 156850338
+        }
+      },
+      "release": "https://github.com/teydra/ai-in-your-product/releases/tag/de-27",
+      "website": {
+        "book": "https://stanislaushees.com/b/1/",
+        "read_online": "https://stanislaushees.com/b/1/lesen/",
+        "runs": "https://stanislaushees.com/b/1/laeufe/",
+        "human_pdf": "https://stanislaushees.com/b/1/downloads/KI_ins_eigene_Produkt_Ausgabe27.pdf",
+        "live_since": "2026-12-09"
+      },
+      "isbn": null,
+      "notes": "ISBN noch nicht vergeben. Keine KI-Fassung zur Ausgabe 27; die KI-Fassung der Ausgabe 26 bleibt verfügbar."
+    },
+    {
       "edition_id": "26",
       "language": "de",
       "kinds": [
@@ -56,7 +90,8 @@
           15
         ],
         "summary": "Introduction, page 15: added the sentence on what the reader can decide after the book. Same page count and pagination."
-      }
+      },
+      "superseded_by": "27"
     },
     {
       "edition_id": "25",
@@ -114,9 +149,9 @@
       "language": "de",
       "kind": "human",
       "status": "published",
-      "edition_id": "26",
-      "download": "de/downloads/26/KI_ins_eigene_Produkt_Ausgabe26.pdf",
-      "published_pages": 253
+      "edition_id": "27",
+      "download": "de/downloads/27/KI_ins_eigene_Produkt_Ausgabe27.pdf",
+      "published_pages": 243
     },
     {
       "language": "de",
@@ -141,5 +176,5 @@
       "published_pages": 0
     }
   ],
-  "note": "German edition 26 is published with every page in human and AI form; edition 25 stays available unchanged. The English translation is planned."
+  "note": "German edition 27 is published as a human edition with the recordings of its runs; the AI edition belongs to edition 26, which stays available unchanged. The English translation is planned."
 }

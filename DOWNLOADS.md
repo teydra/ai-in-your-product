@@ -2,6 +2,8 @@
 
 | Item | Availability |
 | --- | --- |
+| German human book, edition 27 (PDF, 243 pages) | [Download](de/downloads/27/KI_ins_eigene_Produkt_Ausgabe27.pdf) |
+| Recordings of the runs in edition 27 (ZIP) | [Download](https://github.com/teydra/ai-in-your-product/releases/download/de-27/KI_ins_eigene_Produkt_Aufnahmen_Ausgabe27.zip) · [pages on the website](https://stanislaushees.com/b/1/laeufe/) |
 | German human book, edition 26 (PDF, 253 pages) | [Download](de/downloads/26/KI_ins_eigene_Produkt_Ausgabe26.pdf) |
 | Read on the website, with one companion page per book page | [stanislaushees.com/b/1](https://stanislaushees.com/b/1/) · [read online](https://stanislaushees.com/b/1/lesen/) · `https://stanislaushees.com/b/1/26/<page>/` |
 | German human and AI package, edition 26 (ZIP) | [Download](de/downloads/26/KI_ins_eigene_Produkt_Menschen_und_KI_Ausgabe26.zip) |
@@ -17,6 +19,8 @@
 
 | File | SHA256 |
 | --- | --- |
+| `KI_ins_eigene_Produkt_Ausgabe27.pdf` | `e643af542e8e82a0481db5c75eb6ab8b97b676717c7aa7e0e365c5a824ce2de4` |
+| `KI_ins_eigene_Produkt_Aufnahmen_Ausgabe27.zip` | `92ae0a42a35393df58664fc3da68888e7974f9750ee9c05b95303973c4c99598` |
 | `KI_ins_eigene_Produkt_Ausgabe26.pdf` | `7ff12bd1548e790c13c0b090d521ab1a1d6058a8e1857cb8cd4c0ab5b5ff38db` |
 | `KI_ins_eigene_Produkt_Menschen_und_KI_Ausgabe26.zip` | `8fdad39c9d2d825320a8295367300facfd96f7728718b08836e3abd1ca6f3494` |
 | `KI_ins_eigene_Produkt_Ausgabe25.pdf` | `343fa189307cb86e79c648a5703d5f3dc81fe27ad98f96e3788d515a1679ab26` |

@@ -1,5 +1,14 @@
 # Published editions
 
+## German edition 27 · 9 December 2026
+
+**KI ins eigene Produkt — Wie Software mit KI Aufgaben übernimmt.** Stanislaus Hees. 243 pages: prologue, four parts with 15 chapters, the Stani-KI method, epilogue, appendix with the runs.
+
+- Human edition: [PDF](de/downloads/27/KI_ins_eigene_Produkt_Ausgabe27.pdf).
+- [Recordings of the runs](https://github.com/teydra/ai-in-your-product/releases/download/de-27/KI_ins_eigene_Produkt_Aufnahmen_Ausgabe27.zip), with a page per run on [stanislaushees.com/b/1/laeufe](https://stanislaushees.com/b/1/laeufe/).
+- No AI edition for edition 27 yet. Edition 26 stays available with its AI edition.
+- Checksums: [DOWNLOADS.md](DOWNLOADS.md). Release: [`de-27`](https://github.com/teydra/ai-in-your-product/releases/tag/de-27).
+
 ## German edition 26 · 27 November 2026
 
 **KI ins eigene Produkt — Wie Software mit KI Aufgaben übernimmt.** Stanislaus Hees. 253 pages: prologue, introduction, twelve chapters, epilogue.
