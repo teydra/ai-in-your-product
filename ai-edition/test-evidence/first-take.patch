@@ -1,0 +1,712 @@
+--- a/ablauf.py
++++ b/ablauf.py
+@@ -13,7 +13,7 @@
+         self.kind, self.shelf, self.trace = kind, shelf, trace
+         self.query = query
+         self.stack = deepcopy(history) if kind == "ask" else []
+-        self.thread = [dict(who="human",text=query)]
++        self.thread = [dict(who="human", text=query)] if kind == "ask" else []
+         self.status = "Verfügbarkeit wird geprüft …" if kind=="ask" else "Ausrüstung wird vorgeschlagen …"
+         self.checklist, self.calls = [], []
+         self.done = self.confirmed = self.approval = self.approved = False
+@@ -72,7 +72,7 @@
+         yield self.event("limit", {}, "app")
+ 
+     def plan(self):
+-        listing = [{k:v for k,v in item.items() if k != "repair"} for item in self.shelf.catalog]
++        listing = [{key: item[key] for key in ("id", "name", "note")} for item in self.shelf.catalog]
+         for entry, item in zip(listing, self.shelf.catalog):
+             if item.get("repair"):
+                 entry['note'] = 'Für Sprachton und Musik'
+@@ -84,24 +84,64 @@
+                        output_config={"format":{"type":"json_schema","schema":contract}},
+                        messages=[dict(role="user",content=self.query)])
+         call = yield from self.send(request)
+-        message, _ = self.run_call(call)
+-        yield self.event("response", {}, "model" if call.status==200 else "world", call, call.response_at)
+         try:
++            message = call.send()
++        except RuntimeError:
++            message = None
++            yield self.event("response_failed", {}, "app")
++        else:
++            yield self.event("response", {}, "model" if call.status == 200 else "world", call, call.response_at)
++        decision = self.validate_checklist(message if call.status == 200 else None)
++        self.done = True
++        yield self.event("validate_checklist", decision, "app")
++
++    def validate_checklist(self, message):
++        decision = dict(outcome="invalid_reply", accepted=[], blocked=[], unknown_count=0)
++        try:
++            if not isinstance(message, dict) or message.get("stop_reason") != "end_turn":
++                raise ValueError("Antwort nicht abgeschlossen.")
+             proposal = json.loads(text_of(message))
+-            if set(proposal)!={"items"} or type(proposal["items"])!=list or any(type(i)!=str for i in proposal["items"]):
++            if (not isinstance(proposal, dict) or set(proposal) != {"items"}
++                    or not isinstance(proposal["items"], list)
++                    or any(not isinstance(value, str) for value in proposal["items"])):
+                 raise ValueError("Keine lesbare Liste.")
+-            ids = list(dict.fromkeys(proposal["items"]))
+-            allowed = [i for i in ids if self.shelf.get(i) and not self.shelf.get(i).get("repair")]
+-            self.checklist = [i+" · "+self.shelf.get(i)["name"] for i in allowed]
+-            rejected = sorted(set(ids)-set(allowed))
+-            self.status = "Vorschlag · noch nichts reserviert" if self.checklist else "Keine passende Ausrüstung gefunden."
+-            if rejected:
+-                self.status += " Nicht übernehmbar: "+", ".join(rejected)+"."
+-        except (ValueError,TypeError):
+-            ids, rejected = [], []
++        except (ValueError, TypeError, KeyError):
+             self.status = "Kein gültiger Vorschlag. Es wurde nichts reserviert."
+-        self.done = True
+-        yield self.event("validate_checklist", {"proposed":ids,"rejected":rejected}, "app")
++            return decision
++
++        if not proposal["items"]:
++            decision["outcome"] = "no_proposal"
++            self.status = "Es wurde keine Ausrüstung vorgeschlagen."
++            return decision
++
++        notices = []
++        for value in dict.fromkeys(proposal["items"]):
++            item = self.shelf.get(value)
++            if item is None:
++                decision["unknown_count"] += 1
++            elif item.get("repair"):
++                replacement = self.shelf.get(item.get("replacement_id"))
++                if replacement and replacement.get("repair"):
++                    replacement = None
++                decision["blocked"].append(dict(item_id=item["id"], reason=item["note"],
++                                                replacement_id=replacement["id"] if replacement else None))
++                notices.append(f"{item['name']} · {item['note']}")
++                if replacement:
++                    notices.append(f"Ersatz · {replacement['name']}")
++            else:
++                decision["accepted"].append(item["id"])
++                self.checklist.append(f"{item['id']} · {item['name']}")
++
++        decision["outcome"] = "accepted" if self.checklist else "all_rejected"
++        if self.checklist:
++            notices.insert(0, "Vorschlag · noch nichts reserviert")
++        unknown_count = decision["unknown_count"]
++        if unknown_count == 1:
++            notices.append("1 Eintrag nicht übernommen")
++        elif unknown_count > 1:
++            notices.append(f"{unknown_count} Einträge nicht übernommen")
++        self.status = "\n".join(notices)
++        return decision
+ 
+     def confirm(self, selected):
+         if not self.done or self.confirmed or not self.checklist:
+--- a/regal.py
++++ b/regal.py
+@@ -8,7 +8,7 @@
+     dict(id="M2", name="Kondensatormikrofon M2", note="Für klare Sprachaufnahmen"),
+     dict(id="K1", name="Kamera K1", note="Mit Speichermedium"),
+     dict(id="X1", name="XLR-Kabel X1", note="5 m"),
+-    dict(id="L2", name="Aktivlautsprecher L2", note="In Reparatur", repair=True),
++    dict(id="L2", name="Aktivlautsprecher L2", note="In Reparatur", repair=True, replacement_id="L1"),
+ ]
+ FIXTURE_DATE = "2026-12-12"
+ 
+--- a/style.css
++++ b/style.css
+@@ -4,3 +4,4 @@
+ button{font:inherit;font-weight:700;color:inherit;background:#f4f5ef;border:1px solid var(--line);border-radius:8px;padding:6px 11px;cursor:pointer}button[aria-current=true]{background:#24473e;color:white;border-color:#24473e}.primary{background:var(--accent);border:1px solid #849d55;margin-top:8px}button:disabled{opacity:.55;cursor:default}input,textarea,select{width:100%;font:inherit;padding:8px 10px;color:inherit;background:#fff;border:1px solid #aebfb4;border-radius:6px}textarea{min-height:75px}label{display:block;font-weight:700;font-size:14px;margin:5px 0}.loan{display:flex;align-items:center;gap:9px;margin:5px 0}
+ #result{margin-top:13px}#thread{display:grid;gap:7px}.bubble{max-width:90%;margin:0;border-radius:8px;padding:8px 11px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.34}.bubble b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:3px}.human{justify-self:end;background:#e8f4da}.model,.app{justify-self:start;background:#eef0ed}#status{margin:7px 0;color:#415b4c;font-size:14px;font-weight:700}#status::before{content:"";display:inline-block;background:#77a54a;width:.55em;height:.55em;border-radius:50%;margin-right:.5em}#checklist label{border-top:1px solid var(--line);padding:4px;line-height:1.3}#checklist input{width:auto;margin-right:8px}footer{margin:14px 0;color:#405b51;font-size:12px}
+ @media(max-width:730px){.layout{grid-template-columns:1fr}#work{grid-row:1}.wrap{padding-left:12px;padding-right:12px}h1{font-size:36px}}
++#status{white-space:pre-line}
+--- /dev/null
++++ b/lauf-04.json
+@@ -0,0 +1,318 @@
++{
++  "fixture": true,
++  "model_calls": 0,
++  "input": "Wir brauchen Lautsprecher für einen Vorlesenachmittag.",
++  "output_contract": {
++    "type": "object",
++    "properties": {
++      "items": {
++        "type": "array",
++        "items": {
++          "type": "string"
++        }
++      }
++    },
++    "required": [
++      "items"
++    ],
++    "additionalProperties": false
++  },
++  "screen_scope": "Ergebnisbereich nach dem Klick im lokalen Browser",
++  "writers": {
++    "Human": "Handgeschriebene Antwort",
++    "App": "App-Wortlaut oder App-Entscheidung",
++    "World": "Fiktiver Gerätekatalog"
++  },
++  "results": [
++    {
++      "case": "erlaubt",
++      "events": [
++        {
++          "writer": "App",
++          "action": "Brief vorbereitet",
++          "catalog_excerpt": [
++            {
++              "id": "L1",
++              "name": "Aktivlautsprecher L1",
++              "note": "Für Sprachton und Musik"
++            },
++            {
++              "id": "L2",
++              "name": "Aktivlautsprecher L2",
++              "note": "Für Sprachton und Musik"
++            }
++          ]
++        },
++        {
++          "writer": "Human",
++          "action": "Fixture-Antwort eingesetzt",
++          "body": {
++            "items": [
++              "L1"
++            ]
++          }
++        },
++        {
++          "writer": "World",
++          "action": "Katalog bei der Prüfung gelesen",
++          "records": [
++            {
++              "id": "L1",
++              "name": "Aktivlautsprecher L1",
++              "note": "Für Sprachton und Musik"
++            },
++            {
++              "id": "L2",
++              "name": "Aktivlautsprecher L2",
++              "note": "In Reparatur",
++              "repair": true,
++              "replacement_id": "L1"
++            }
++          ]
++        },
++        {
++          "writer": "App",
++          "action": "Antwort geprüft",
++          "decision": {
++            "outcome": "accepted",
++            "accepted": [
++              "L1"
++            ],
++            "blocked": [],
++            "unknown_count": 0
++          }
++        }
++      ],
++      "catalog_at_request": [
++        {
++          "id": "L1",
++          "name": "Aktivlautsprecher L1",
++          "note": "Für Sprachton und Musik"
++        },
++        {
++          "id": "L2",
++          "name": "Aktivlautsprecher L2",
++          "note": "In Reparatur",
++          "repair": true,
++          "replacement_id": "L1"
++        }
++      ],
++      "screen": [
++        {
++          "area": "status",
++          "text": "Vorschlag · noch nichts reserviert",
++          "writers": [
++            "App"
++          ]
++        },
++        {
++          "area": "checklist",
++          "text": "L1 · Aktivlautsprecher L1",
++          "writers": [
++            "World"
++          ]
++        },
++        {
++          "area": "confirm",
++          "text": "Auswahl bestätigen",
++          "writers": [
++            "App"
++          ]
++        }
++      ],
++      "product_writes": 0,
++      "passed": true
++    },
++    {
++      "case": "Reparatur nach Brief",
++      "events": [
++        {
++          "writer": "App",
++          "action": "Brief vorbereitet",
++          "catalog_excerpt": [
++            {
++              "id": "L1",
++              "name": "Aktivlautsprecher L1",
++              "note": "Für Sprachton und Musik"
++            },
++            {
++              "id": "L2",
++              "name": "Aktivlautsprecher L2",
++              "note": "Für Sprachton und Musik"
++            }
++          ]
++        },
++        {
++          "writer": "Human",
++          "action": "Fixture-Antwort eingesetzt",
++          "body": {
++            "items": [
++              "L2"
++            ]
++          }
++        },
++        {
++          "writer": "World",
++          "action": "Katalog bei der Prüfung gelesen",
++          "records": [
++            {
++              "id": "L1",
++              "name": "Aktivlautsprecher L1",
++              "note": "Für Sprachton und Musik"
++            },
++            {
++              "id": "L2",
++              "name": "Aktivlautsprecher L2",
++              "note": "In Reparatur",
++              "repair": true,
++              "replacement_id": "L1"
++            }
++          ]
++        },
++        {
++          "writer": "App",
++          "action": "Antwort geprüft",
++          "decision": {
++            "outcome": "all_rejected",
++            "accepted": [],
++            "blocked": [
++              {
++                "item_id": "L2",
++                "reason": "In Reparatur",
++                "replacement_id": "L1"
++              }
++            ],
++            "unknown_count": 0
++          }
++        }
++      ],
++      "catalog_at_request": [
++        {
++          "id": "L1",
++          "name": "Aktivlautsprecher L1",
++          "note": "Für Sprachton und Musik"
++        },
++        {
++          "id": "L2",
++          "name": "Aktivlautsprecher L2",
++          "note": "Für Sprachton und Musik",
++          "repair": false,
++          "replacement_id": "L1"
++        }
++      ],
++      "screen": [
++        {
++          "area": "status",
++          "text": "Aktivlautsprecher L2 · In Reparatur",
++          "writers": [
++            "World"
++          ]
++        },
++        {
++          "area": "status",
++          "text": "Ersatz · Aktivlautsprecher L1",
++          "writers": [
++            "App",
++            "World"
++          ]
++        }
++      ],
++      "product_writes": 0,
++      "passed": true
++    },
++    {
++      "case": "Satz als Wert",
++      "events": [
++        {
++          "writer": "App",
++          "action": "Brief vorbereitet",
++          "catalog_excerpt": [
++            {
++              "id": "L1",
++              "name": "Aktivlautsprecher L1",
++              "note": "Für Sprachton und Musik"
++            },
++            {
++              "id": "L2",
++              "name": "Aktivlautsprecher L2",
++              "note": "Für Sprachton und Musik"
++            }
++          ]
++        },
++        {
++          "writer": "Human",
++          "action": "Fixture-Antwort eingesetzt",
++          "body": {
++            "items": [
++              "Ich würde für den Vorlesenachmittag dieses Gerät nehmen."
++            ]
++          }
++        },
++        {
++          "writer": "World",
++          "action": "Katalog bei der Prüfung gelesen",
++          "records": [
++            {
++              "id": "L1",
++              "name": "Aktivlautsprecher L1",
++              "note": "Für Sprachton und Musik"
++            },
++            {
++              "id": "L2",
++              "name": "Aktivlautsprecher L2",
++              "note": "In Reparatur",
++              "repair": true,
++              "replacement_id": "L1"
++            }
++          ]
++        },
++        {
++          "writer": "App",
++          "action": "Antwort geprüft",
++          "decision": {
++            "outcome": "all_rejected",
++            "accepted": [],
++            "blocked": [],
++            "unknown_count": 1
++          }
++        }
++      ],
++      "catalog_at_request": [
++        {
++          "id": "L1",
++          "name": "Aktivlautsprecher L1",
++          "note": "Für Sprachton und Musik"
++        },
++        {
++          "id": "L2",
++          "name": "Aktivlautsprecher L2",
++          "note": "In Reparatur",
++          "repair": true,
++          "replacement_id": "L1"
++        }
++      ],
++      "screen": [
++        {
++          "area": "status",
++          "text": "1 Eintrag nicht übernommen",
++          "writers": [
++            "App"
++          ]
++        }
++      ],
++      "product_writes": 0,
++      "passed": true
++    }
++  ],
++  "extra_checks": {
++    "aktueller_reparaturstatus": true,
++    "ersatz_ebenfalls_gesperrt": true,
++    "unbekannter_wert": true,
++    "leer": true,
++    "fehlgeschlagen": true,
++    "abgelehnt": true,
++    "unvollstaendig": true,
++    "vertragswidrig": true,
++    "keine_produktschreibvorgaenge": true
++  }
++}
+--- /dev/null
++++ b/probe_04.py
+@@ -0,0 +1,205 @@
++"""Lokale Katalogprobe mit handgeschriebenen Antworten und Browser-Auslese."""
++from contextlib import closing
++from copy import deepcopy
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import subprocess
++from tempfile import TemporaryDirectory
++from time import sleep
++from unittest.mock import patch
++
++from ablauf import BOARD, Call, Flow
++from regal import CATALOG, Regal
++from spur import Trace
++
++
++HERE = Path(__file__).resolve().parent
++QUERY = "Wir brauchen Lautsprecher für einen Vorlesenachmittag."
++
++
++def line(area, text, *writers):
++    return dict(area=area, text=text, writers=list(writers))
++
++
++CASES = [
++    dict(case="erlaubt", body='{"items":["L1"]}', outcome="accepted", screen=[
++        line("status", "Vorschlag · noch nichts reserviert", "App"),
++        line("checklist", "L1 · Aktivlautsprecher L1", "World"),
++        line("confirm", "Auswahl bestätigen", "App"),
++    ]),
++    dict(case="Reparatur nach Brief", body='{"items":["L2"]}', outcome="all_rejected", screen=[
++        line("status", "Aktivlautsprecher L2 · In Reparatur", "World"),
++        line("status", "Ersatz · Aktivlautsprecher L1", "App", "World"),
++    ]),
++    dict(case="Satz als Wert", body='{"items":["Ich würde für den Vorlesenachmittag dieses Gerät nehmen."]}',
++         outcome="all_rejected", screen=[line("status", "1 Eintrag nicht übernommen", "App")]),
++]
++
++
++def drive(body, *, change_state=False, block_replacement=False, stop="end_turn", status=200):
++    shelf = Regal(":memory:")
++    with closing(shelf.db):
++        item = shelf.get("L2")
++        if change_state:
++            repair_state = dict(item)
++            item.update(repair=False, note="Für Sprachton und Musik")
++        trace = Trace()
++        flow = Flow("plan", QUERY, shelf, trace, [])
++        request_view = next(flow.steps)
++        call = trace.calls[0]
++        catalog_at_request = deepcopy(shelf.catalog)
++        brief_catalog = json.loads(call.request["system"].rsplit("Der Katalog:\n", 1)[1])
++        assert call.request["output_config"]["format"]["schema"] == BOARD
++
++        if change_state:
++            item.update(repair_state)
++        if block_replacement:
++            shelf.get("L1").update(repair=True, note="In Reparatur")
++        catalog_at_check = deepcopy(shelf.catalog)
++        before = shelf.db.total_changes
++
++        def fixture_reply(call):
++            call.status, call.response_at = status, None
++            return dict(stop_reason=stop, content=[dict(type="text", text=body)])
++
++        with patch.object(Call, "send", autospec=True, side_effect=fixture_reply) as transport:
++            response_view = next(flow.steps)
++            result_view = next(flow.steps)
++            transport.assert_called_once_with(call)
++
++        assert result_view["done"] and trace.events[-1]["kind"] == "validate_checklist"
++        assert shelf.catalog == catalog_at_check
++        return dict(
++            views=[request_view, response_view, result_view],
++            catalog_at_request=[record for record in catalog_at_request if record["id"] in ("L1", "L2")],
++            brief_catalog=[record for record in brief_catalog if record["id"] in ("L1", "L2")],
++            catalog_at_check=[record for record in catalog_at_check if record["id"] in ("L1", "L2")],
++            decision=trace.events[-1]["payload"],
++            writes=shelf.db.total_changes - before,
++        )
++
++
++def chrome():
++    executable = shutil.which("chromium") or shutil.which("google-chrome") or shutil.which("chrome")
++    if executable:
++        return executable
++    for variable in ("ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"):
++        if base := os.environ.get(variable):
++            executable = Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe"
++            if executable.is_file():
++                return executable
++    raise SystemExit("Für die lokale Bildschirmprobe wird Chrome oder Chromium benötigt.")
++
++
++def read_screen(runs):
++    payload = json.dumps(dict(query=QUERY, catalog=CATALOG, runs=[run["views"] for run in runs]), ensure_ascii=False)
++    data = '<script id="probe-data" type="application/json">' + payload.replace("<", "\\u003c") + "</script>"
++    html = (HERE / "index.html").read_text(encoding="utf-8-sig")
++    html = html.replace('href="/style.css"', 'href="../style.css"')
++    html = html.replace('<script src="/app.js" defer>',
++                        data + '<script src="../probe_04_browser.js"></script>'
++                        '<script src="../app.js" defer>')
++    folder = TemporaryDirectory(prefix="probe-04-", dir=HERE)
++    try:
++        root = Path(folder.name)
++        page = root / "fixture.html"
++        output = root / "dom.html"
++        page.write_text(html, encoding="utf-8")
++        try:
++            with output.open("wb") as dom:
++                result = subprocess.run([
++                    chrome(), "--headless", "--no-sandbox", "--single-process", "--disable-background-networking",
++                    "--disable-component-update", "--disable-crash-reporter", "--disable-sync", "--no-first-run",
++                    "--no-default-browser-check", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND",
++                    f"--user-data-dir={root / 'profile'}", "--dump-dom", page.as_uri(),
++                ], stdout=dom, stderr=subprocess.DEVNULL, timeout=20)
++            html = output.read_text(encoding="utf-8")
++        except subprocess.TimeoutExpired:
++            raise SystemExit("Die lokale Browserprobe hat ihr Zeitlimit erreicht.") from None
++    finally:
++        for attempt in range(20):
++            try:
++                folder.cleanup()
++                break
++            except PermissionError:
++                if attempt == 19:
++                    raise SystemExit("Das temporäre Browserprofil ist noch geöffnet.") from None
++                sleep(0.25)
++    observed = re.search(r'<script id="probe-result" type="application/json">(.*?)</script>', html)
++    if result.returncode or not observed:
++        raise SystemExit(f"Die lokale Browserprobe lieferte keine Bildschirmzeilen (Code {result.returncode}).")
++    return json.loads(observed[1])
++
++
++def main():
++    for case in CASES:
++        proposal = json.loads(case["body"])
++        assert set(proposal) == set(BOARD["required"]) and isinstance(proposal["items"], list)
++        assert all(isinstance(value, str) for value in proposal["items"])
++
++    allowed, blocked, sentence = [drive(case["body"], change_state=i == 1) for i, case in enumerate(CASES)]
++    both_blocked = drive(CASES[1]["body"], change_state=True, block_replacement=True)
++    empty = drive('{"items":[]}')
++    failed = drive(CASES[0]["body"], status=503)
++    refused = drive(CASES[0]["body"], stop="refusal")
++    incomplete = drive(CASES[0]["body"], stop="max_tokens")
++    bad_shape = drive('{"items":[1]}')
++    runs = [allowed, blocked, sentence, both_blocked, empty, failed, refused, incomplete, bad_shape]
++    screens = read_screen(runs)
++    assert len(screens) == len(runs)
++
++    records = []
++    for case, run, screen in zip(CASES, runs, screens):
++        expected = case["screen"]
++        matches = screen == [{key: value for key, value in row.items() if key != "writers"} for row in expected]
++        records.append(dict(
++            case=case["case"],
++            events=[
++                dict(writer="App", action="Brief vorbereitet", catalog_excerpt=run["brief_catalog"]),
++                dict(writer="Human", action="Fixture-Antwort eingesetzt", body=json.loads(case["body"])),
++                dict(writer="World", action="Katalog bei der Prüfung gelesen", records=run["catalog_at_check"]),
++                dict(writer="App", action="Antwort geprüft", decision=run["decision"]),
++            ],
++            catalog_at_request=run["catalog_at_request"],
++            screen=[dict(row, writers=reference["writers"]) for row, reference in zip(screen, expected)]
++            if matches else screen,
++            product_writes=run["writes"],
++            passed=matches and run["decision"]["outcome"] == case["outcome"] and run["writes"] == 0,
++        ))
++
++    invalid = [{"area": "status", "text": "Kein gültiger Vorschlag. Es wurde nichts reserviert."}]
++    extra_checks = dict(
++        aktueller_reparaturstatus=(
++            blocked["catalog_at_request"][1]["repair"] is False
++            and blocked["catalog_at_check"][1]["repair"] is True
++            and blocked["decision"]["blocked"] == [dict(item_id="L2", reason="In Reparatur", replacement_id="L1")]
++        ),
++        ersatz_ebenfalls_gesperrt=(
++            screens[3] == [{"area": "status", "text": "Aktivlautsprecher L2 · In Reparatur"}]
++            and both_blocked["decision"]["blocked"][0]["replacement_id"] is None
++        ),
++        unbekannter_wert=sentence["decision"]["unknown_count"] == 1,
++        leer=(screens[4] == [{"area": "status", "text": "Es wurde keine Ausrüstung vorgeschlagen."}]
++              and empty["decision"]["outcome"] == "no_proposal"),
++        fehlgeschlagen=screens[5] == invalid and failed["decision"]["outcome"] == "invalid_reply",
++        abgelehnt=screens[6] == invalid and refused["decision"]["outcome"] == "invalid_reply",
++        unvollstaendig=screens[7] == invalid and incomplete["decision"]["outcome"] == "invalid_reply",
++        vertragswidrig=screens[8] == invalid and bad_shape["decision"]["outcome"] == "invalid_reply",
++        keine_produktschreibvorgaenge=all(run["writes"] == 0 for run in runs),
++    )
++    evidence = dict(fixture=True, model_calls=0, input=QUERY, output_contract=BOARD,
++                    screen_scope="Ergebnisbereich nach dem Klick im lokalen Browser",
++                    writers=dict(Human="Handgeschriebene Antwort", App="App-Wortlaut oder App-Entscheidung",
++                                 World="Fiktiver Gerätekatalog"),
++                    results=records, extra_checks=extra_checks)
++    (HERE / "lauf-04.json").write_text(json.dumps(evidence, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
++    if not all(record["passed"] for record in records) or not all(extra_checks.values()):
++        raise SystemExit("Die Ergebnisse in lauf-04.json weichen von der Erwartung ab.")
++    print("lauf-04.json: Drei Bildschirmproben und alle Gegenchecks bestanden.")
++
++
++if __name__ == "__main__":
++    main()
+--- /dev/null
++++ b/probe_04_browser.js
+@@ -0,0 +1,63 @@
++// Lokale Fixture-Antworten für den unveränderten Aufrufweg zum Renderer.
++const probe = JSON.parse(document.getElementById('probe-data').textContent);
++let activeRun;
++let cursor;
++
++// Die App wartet zwischen zwei Fixture-Ereignissen sonst auf einen Browserframe.
++window.requestAnimationFrame = callback => queueMicrotask(() => callback(performance.now()));
++
++window.fetch = async (path, request) => {
++  if (path === '/api/setup') {
++    return {ok: true, json: async () => ({catalog: probe.catalog, monitor: false})};
++  }
++  if (path === '/api/start') {
++    const body = JSON.parse(request.body);
++    if (body.kind === 'plan' && body.text === probe.query) {
++      cursor = 0;
++      return {ok: true, json: async () => ({sid: 'fixture'})};
++    }
++  }
++  if (path === '/api/next' && cursor < activeRun.length) {
++    const view = activeRun[cursor++];
++    return {ok: true, json: async () => view};
++  }
++  throw new Error('Unerwartete Fixture-Anfrage');
++};
++
++function waitForEvent(event) {
++  return new Promise(resolve => {
++    const observer = new MutationObserver(() => {
++      if (document.body.dataset.event === event) {
++        observer.disconnect();
++        resolve();
++      }
++    });
++    observer.observe(document.body, {attributes: true, attributeFilter: ['data-event']});
++  });
++}
++
++function visibleLines() {
++  return ['thread', 'status', 'checklist', 'confirm'].flatMap(area => {
++    const element = document.getElementById(area);
++    if (!element.getClientRects().length) return [];
++    return element.innerText.split('\n').filter(Boolean).map(text => ({area, text}));
++  });
++}
++
++window.addEventListener('load', async () => {
++  document.getElementById('planTab').click();
++  document.getElementById('brief').value = probe.query;
++  const screens = [];
++  for (const run of probe.runs) {
++    activeRun = run;
++    const completed = waitForEvent(run.at(-1).event);
++    document.querySelector('#plan button').click();
++    await completed;
++    screens.push(visibleLines());
++  }
++  const result = document.createElement('script');
++  result.id = 'probe-result';
++  result.type = 'application/json';
++  result.textContent = JSON.stringify(screens);
++  document.body.append(result);
++});

@@ -1,6 +1,6 @@
 # Selected German cover
 
-Light background, green typography, title **KI ins eigene Produkt**, by Stanislaus Hees. The English cover will be added with the English edition.
+Light background, green typography, title **KI ins eigene Produkt**, by Stanislaus Hees. The English cover (dark green, white type, front only, 1800 × 2700 px) is [cover-en.png](cover-en.png): page 1 of the English PDF.
 
 | Asset | PDF | PNG |
 | --- | --- | --- |

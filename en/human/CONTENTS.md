@@ -1,21 +1,30 @@
-# Contents preview
+# Contents
 
-Working translation of the chapter titles of German edition 25. The English book has not been translated or paginated yet.
+**AI in Your Product** · English Edition 1 · taken from the PDF's own bookmarks. Page numbers are the printed page numbers (the PDF has two cover pages in front).
 
-- Prologue — A year with the wrong picture
-- Introduction — From prototype to product
-1. Billions of sentences, one next word — how a language model really works
-2. The letter to the machine — what an API is and how to read JSON without memorising it
-3. The model forgets you after every answer — how single calls become a conversation, and how to build a chatbot
-4. The AI does not press a single button — how a chatbot becomes an agent
-5. Open without everything being open — skills, tools and the complete agent loop
-6. What "96 percent sure" really means — a real AI product, request by request
-7. A button instead of a chatbot — adding AI to an existing product
-8. The manual the AI never read — search, embeddings and RAG
-9. One successful attempt proves nothing — checking whether a change really helps
-10. Saved, but not confirmed — what happens when real people use your product
-11. Eyes, ears and a voice — speech, images and video in your product
-12. When the AI touches the world — physical actions, hard limits and your next step
-- Epilogue — The letter you can read now
+- **Prologue: What Six Lines Leave Out**, page 5
+- **Part I: The Whole Picture**, page 13
+  - Chapter 1: One Question, Two Briefs, page 15
+  - Chapter 2: Billions of Sentences, One Next Word, page 37
+- **Part II: Into Your Own Product**, page 51
+  - Chapter 3: A Button Instead of a Chat Window, page 53
+  - Chapter 4: What Your Product Says, You Say, page 69
+  - Chapter 5: The Whole Stack, Every Time, page 89
+  - Chapter 6: The AI Doesn’t Press a Button, page 109
+  - Chapter 7: The Manual the AI Never Read, page 125
+  - Chapter 8: Open Without Leaving Everything Open, page 139
+- **The Stani-KI-Methode**, page 158
+- **Part III: In the Real World**, page 161
+  - Chapter 9: One Successful Try Proves Nothing, page 163
+  - Chapter 10: Saved but Not Confirmed, page 181
+  - Chapter 11: Eyes, Ears and a Voice, page 201
+  - Chapter 12: When the AI Touches the World, page 223
+- **Part IV: When the AI Works Alone**, page 239
+  - Chapter 13: The Order, page 241
+  - Chapter 14: A Team of Models, page 249
+  - Chapter 15: The Report Is Not the Log, page 265
+- **Epilogue: The Brief You Can Read Now**, page 271
+- **Appendix: The Runs, Complete**, page 275
+- **Figures · Topic Index · Acknowledgments**, page 287
 
-[Human edition](README.md) · [Availability](../../DOWNLOADS.md) · [German contents](../../de/human/CONTENTS.md)
+[Human edition](README.md) · [Downloads](../../DOWNLOADS.md) · [German contents](../../de/human/CONTENTS.md)

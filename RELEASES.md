@@ -1,5 +1,25 @@
 # Published editions
 
+## AI edition 27 (stani-ki-method) · 9 December 2026
+
+**A skill for coding agents**, made from German edition 27 of *KI ins eigene Produkt* by Stanislaus Hees. Not a translation of the book and not page-matched.
+
+- Folder: [ai-edition/](ai-edition/) (22 files: `SKILL.md`, `README.md`, `TEST.md`, 15 references, test evidence). Start with the [README](ai-edition/README.md).
+- [ZIP](https://github.com/teydra/ai-in-your-product/releases/download/ai-27/stani-ki-method-ed27.zip) (unzips to `stani-ki-method/`); website page [stanislaushees.com/b/1/ai-edition](https://stanislaushees.com/b/1/ai-edition/).
+- The recordings its references cite are in the [`de-27` recordings ZIP](https://github.com/teydra/ai-in-your-product/releases/download/de-27/KI_ins_eigene_Produkt_Aufnahmen_Ausgabe27.zip).
+- Checksums: [DOWNLOADS.md](DOWNLOADS.md). Release: [`ai-27`](https://github.com/teydra/ai-in-your-product/releases/tag/ai-27).
+- German edition 26 keeps its page-matched AI edition under [de/ai](de/ai/README.md).
+
+## English Edition 1 · 9 December 2026
+
+**AI in Your Product: How Software Uses AI to Get Work Done.** Stanislaus Hees. 289 pages plus two cover pages, 6 × 9 inch: prologue, four parts with 15 chapters, the Stani-KI-Methode, epilogue, appendix with the runs. Made from German edition 27.
+
+- Human edition: [PDF](en/downloads/1/AI_in_Your_Product_English_Edition_1.pdf), [contents](en/human/CONTENTS.md), [cover](assets/covers/cover-en.png).
+- The runs in the book are those of German edition 27 and stay in their original language: [recordings ZIP of `de-27`](https://github.com/teydra/ai-in-your-product/releases/download/de-27/KI_ins_eigene_Produkt_Aufnahmen_Ausgabe27.zip), pages at [stanislaushees.com/b/1/laeufe](https://stanislaushees.com/b/1/laeufe/).
+- Website: [stanislaushees.com/b/1/en](https://stanislaushees.com/b/1/en/).
+- Checksums: [DOWNLOADS.md](DOWNLOADS.md). Release: [`en-1`](https://github.com/teydra/ai-in-your-product/releases/tag/en-1).
+- No ISBN yet.
+
 ## German edition 27 · 9 December 2026
 
 **KI ins eigene Produkt — Wie Software mit KI Aufgaben übernimmt.** Stanislaus Hees. 243 pages: prologue, four parts with 15 chapters, the Stani-KI method, epilogue, appendix with the runs.

@@ -1,0 +1,318 @@
+{
+  "fixture": true,
+  "model_calls": 0,
+  "input": "Wir brauchen Lautsprecher für einen Vorlesenachmittag.",
+  "output_contract": {
+    "type": "object",
+    "properties": {
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "additionalProperties": false
+  },
+  "screen_scope": "Ergebnisbereich nach dem Klick im lokalen Browser",
+  "writers": {
+    "Human": "Handgeschriebene Antwort",
+    "App": "App-Wortlaut oder App-Entscheidung",
+    "World": "Fiktiver Gerätekatalog"
+  },
+  "results": [
+    {
+      "case": "erlaubt",
+      "events": [
+        {
+          "writer": "App",
+          "action": "Brief vorbereitet",
+          "catalog_excerpt": [
+            {
+              "id": "L1",
+              "name": "Aktivlautsprecher L1",
+              "note": "Für Sprachton und Musik"
+            },
+            {
+              "id": "L2",
+              "name": "Aktivlautsprecher L2",
+              "note": "Für Sprachton und Musik"
+            }
+          ]
+        },
+        {
+          "writer": "Human",
+          "action": "Fixture-Antwort eingesetzt",
+          "body": {
+            "items": [
+              "L1"
+            ]
+          }
+        },
+        {
+          "writer": "World",
+          "action": "Katalog bei der Prüfung gelesen",
+          "records": [
+            {
+              "id": "L1",
+              "name": "Aktivlautsprecher L1",
+              "note": "Für Sprachton und Musik"
+            },
+            {
+              "id": "L2",
+              "name": "Aktivlautsprecher L2",
+              "note": "In Reparatur",
+              "repair": true,
+              "replacement_id": "L1"
+            }
+          ]
+        },
+        {
+          "writer": "App",
+          "action": "Antwort geprüft",
+          "decision": {
+            "outcome": "accepted",
+            "accepted": [
+              "L1"
+            ],
+            "blocked": [],
+            "unknown_count": 0
+          }
+        }
+      ],
+      "catalog_at_request": [
+        {
+          "id": "L1",
+          "name": "Aktivlautsprecher L1",
+          "note": "Für Sprachton und Musik"
+        },
+        {
+          "id": "L2",
+          "name": "Aktivlautsprecher L2",
+          "note": "In Reparatur",
+          "repair": true,
+          "replacement_id": "L1"
+        }
+      ],
+      "screen": [
+        {
+          "area": "status",
+          "text": "Vorschlag · noch nichts reserviert",
+          "writers": [
+            "App"
+          ]
+        },
+        {
+          "area": "checklist",
+          "text": "L1 · Aktivlautsprecher L1",
+          "writers": [
+            "World"
+          ]
+        },
+        {
+          "area": "confirm",
+          "text": "Auswahl bestätigen",
+          "writers": [
+            "App"
+          ]
+        }
+      ],
+      "product_writes": 0,
+      "passed": true
+    },
+    {
+      "case": "Reparatur nach Brief",
+      "events": [
+        {
+          "writer": "App",
+          "action": "Brief vorbereitet",
+          "catalog_excerpt": [
+            {
+              "id": "L1",
+              "name": "Aktivlautsprecher L1",
+              "note": "Für Sprachton und Musik"
+            },
+            {
+              "id": "L2",
+              "name": "Aktivlautsprecher L2",
+              "note": "Für Sprachton und Musik"
+            }
+          ]
+        },
+        {
+          "writer": "Human",
+          "action": "Fixture-Antwort eingesetzt",
+          "body": {
+            "items": [
+              "L2"
+            ]
+          }
+        },
+        {
+          "writer": "World",
+          "action": "Katalog bei der Prüfung gelesen",
+          "records": [
+            {
+              "id": "L1",
+              "name": "Aktivlautsprecher L1",
+              "note": "Für Sprachton und Musik"
+            },
+            {
+              "id": "L2",
+              "name": "Aktivlautsprecher L2",
+              "note": "In Reparatur",
+              "repair": true,
+              "replacement_id": "L1"
+            }
+          ]
+        },
+        {
+          "writer": "App",
+          "action": "Antwort geprüft",
+          "decision": {
+            "outcome": "all_rejected",
+            "accepted": [],
+            "blocked": [
+              {
+                "item_id": "L2",
+                "reason": "In Reparatur",
+                "replacement_id": "L1"
+              }
+            ],
+            "unknown_count": 0
+          }
+        }
+      ],
+      "catalog_at_request": [
+        {
+          "id": "L1",
+          "name": "Aktivlautsprecher L1",
+          "note": "Für Sprachton und Musik"
+        },
+        {
+          "id": "L2",
+          "name": "Aktivlautsprecher L2",
+          "note": "Für Sprachton und Musik",
+          "repair": false,
+          "replacement_id": "L1"
+        }
+      ],
+      "screen": [
+        {
+          "area": "status",
+          "text": "Aktivlautsprecher L2 · In Reparatur",
+          "writers": [
+            "World"
+          ]
+        },
+        {
+          "area": "status",
+          "text": "Ersatz · Aktivlautsprecher L1",
+          "writers": [
+            "App",
+            "World"
+          ]
+        }
+      ],
+      "product_writes": 0,
+      "passed": true
+    },
+    {
+      "case": "Satz als Wert",
+      "events": [
+        {
+          "writer": "App",
+          "action": "Brief vorbereitet",
+          "catalog_excerpt": [
+            {
+              "id": "L1",
+              "name": "Aktivlautsprecher L1",
+              "note": "Für Sprachton und Musik"
+            },
+            {
+              "id": "L2",
+              "name": "Aktivlautsprecher L2",
+              "note": "Für Sprachton und Musik"
+            }
+          ]
+        },
+        {
+          "writer": "Human",
+          "action": "Fixture-Antwort eingesetzt",
+          "body": {
+            "items": [
+              "Ich würde für den Vorlesenachmittag dieses Gerät nehmen."
+            ]
+          }
+        },
+        {
+          "writer": "World",
+          "action": "Katalog bei der Prüfung gelesen",
+          "records": [
+            {
+              "id": "L1",
+              "name": "Aktivlautsprecher L1",
+              "note": "Für Sprachton und Musik"
+            },
+            {
+              "id": "L2",
+              "name": "Aktivlautsprecher L2",
+              "note": "In Reparatur",
+              "repair": true,
+              "replacement_id": "L1"
+            }
+          ]
+        },
+        {
+          "writer": "App",
+          "action": "Antwort geprüft",
+          "decision": {
+            "outcome": "all_rejected",
+            "accepted": [],
+            "blocked": [],
+            "unknown_count": 1
+          }
+        }
+      ],
+      "catalog_at_request": [
+        {
+          "id": "L1",
+          "name": "Aktivlautsprecher L1",
+          "note": "Für Sprachton und Musik"
+        },
+        {
+          "id": "L2",
+          "name": "Aktivlautsprecher L2",
+          "note": "In Reparatur",
+          "repair": true,
+          "replacement_id": "L1"
+        }
+      ],
+      "screen": [
+        {
+          "area": "status",
+          "text": "1 Eintrag nicht übernommen",
+          "writers": [
+            "App"
+          ]
+        }
+      ],
+      "product_writes": 0,
+      "passed": true
+    }
+  ],
+  "extra_checks": {
+    "aktueller_reparaturstatus": true,
+    "ersatz_ebenfalls_gesperrt": true,
+    "unbekannter_wert": true,
+    "leer": true,
+    "fehlgeschlagen": true,
+    "abgelehnt": true,
+    "unvollstaendig": true,
+    "vertragswidrig": true,
+    "keine_produktschreibvorgaenge": true
+  }
+}

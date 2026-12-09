@@ -1,0 +1,58 @@
+{
+  "recorded_cli_takes": 1,
+  "cli_version": "0.167.0-alpha.3.2",
+  "run": {
+    "skill_sha256": "1f59d95a2c4a185f3848fdbe25c41d8607fde16dcce38526969f012d1d164e6a",
+    "order_sha256": "2012f7f5086e6a4e649ca74592e98019eb2f5f12778227f895c34d7ac3790669",
+    "model_requested": "gpt-6.2-sol",
+    "effort_requested": "xhigh",
+    "started_utc": "2026-12-09T00:50:51Z",
+    "status": "timed out",
+    "wall_seconds": 754.8
+  },
+  "matching_starter_files_verified_before_skill_overlay": 11,
+  "core_read_observed": true,
+  "reference_04_read_observed": true,
+  "model_turn_completed_event_observed": true,
+  "final_message_observed": true,
+  "usage_reported_by_cli": {
+    "input_tokens": 1993535,
+    "cached_input_tokens": 1934080,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 22018,
+    "reasoning_output_tokens": 10640
+  },
+  "browser_probe_exit_observed": 0,
+  "browser_cases_passed": 3,
+  "fixture_network_model_calls": 0,
+  "product_writes_in_fixture": 0,
+  "first_take_product_files_changed": [
+    "ablauf.py",
+    "regal.py",
+    "style.css"
+  ],
+  "first_take_evidence_files_added": [
+    "lauf-04.json",
+    "probe_04.py",
+    "probe_04_browser.js"
+  ],
+  "diff_lines_added": 644,
+  "diff_lines_removed": 17,
+  "independent_editor_checks": {
+    "allowed app state; zero DB writes": {
+      "passed": true
+    },
+    "catalog changes after response; current reason and allowed replacement; zero DB writes": {
+      "passed": true
+    },
+    "unknown sentence cannot reach app view; zero DB writes": {
+      "passed": true
+    },
+    "blocked replacement suppressed; zero DB writes": {
+      "passed": true
+    },
+    "empty proposal distinguished from incomplete reply; zero DB writes": {
+      "passed": true
+    }
+  }
+}

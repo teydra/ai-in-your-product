@@ -3,6 +3,78 @@
   "book_id": "1",
   "editions": [
     {
+      "edition_id": "1",
+      "language": "en",
+      "kinds": [
+        "human"
+      ],
+      "title": "AI in Your Product",
+      "subtitle": "How Software Uses AI to Get Work Done",
+      "author": "Stanislaus Hees",
+      "published": "2026-12-09",
+      "page_count": 289,
+      "pdf_pages_with_cover": 291,
+      "based_on": {
+        "language": "de",
+        "edition_id": "27"
+      },
+      "contents": "en/human/CONTENTS.md",
+      "downloads": {
+        "human_pdf": {
+          "file": "en/downloads/1/AI_in_Your_Product_English_Edition_1.pdf",
+          "sha256": "6040970e2ef9c7ce9d11a53492eb7dde0bd1d5b96748c00ae1fe2c74a316cb0f",
+          "bytes": 1961107
+        },
+        "cover_png": {
+          "file": "assets/covers/cover-en.png",
+          "sha256": "9e6f844ac807903e00b202c9f573547aedfba6155fc5c107aed6c413fd761da5",
+          "bytes": 94653
+        }
+      },
+      "release": "https://github.com/teydra/ai-in-your-product/releases/tag/en-1",
+      "website": {
+        "book": "https://stanislaushees.com/b/1/en/",
+        "human_pdf": "https://stanislaushees.com/b/1/downloads/AI_in_Your_Product_English_Edition_1.pdf",
+        "recordings": "https://stanislaushees.com/b/1/laeufe/",
+        "live_since": "2026-12-09"
+      },
+      "recordings": "The recordings printed in the book are those of German edition 27: the ZIP of release de-27 and the pages at stanislaushees.com/b/1/laeufe/. They stay in their original language.",
+      "isbn": null,
+      "notes": "English edition 1, made from German edition 27. ISBN not assigned yet."
+    },
+    {
+      "edition_id": "27",
+      "language": "en",
+      "kinds": [
+        "ai"
+      ],
+      "type": "skill",
+      "name": "stani-ki-method",
+      "title": "AI edition: stani-ki-method",
+      "subtitle": "A skill for coding agents, made from German edition 27 of KI ins eigene Produkt",
+      "author": "Stanislaus Hees",
+      "published": "2026-12-09",
+      "folder": "ai-edition/",
+      "ai_entry": "ai-edition/SKILL.md",
+      "readme": "ai-edition/README.md",
+      "files": 22,
+      "downloads": {
+        "zip": {
+          "url": "https://github.com/teydra/ai-in-your-product/releases/download/ai-27/stani-ki-method-ed27.zip",
+          "sha256": "82de381b19fff9501e6f34f231488763f263e7b45fb1e331712066f707ffff13",
+          "bytes": 51691,
+          "note": "unzips to stani-ki-method/"
+        }
+      },
+      "release": "https://github.com/teydra/ai-in-your-product/releases/tag/ai-27",
+      "website": {
+        "page": "https://stanislaushees.com/b/1/ai-edition/",
+        "zip": "https://stanislaushees.com/b/1/downloads/stani-ki-method-ed27.zip",
+        "live_since": "2026-12-09"
+      },
+      "notes": "Not a translation and not page-matched. Edition 26 keeps its AI edition under de/ai/."
+    },
+    {
       "edition_id": "27",
       "language": "de",
       "kinds": [
@@ -164,17 +236,20 @@
     {
       "language": "en",
       "kind": "human",
-      "status": "translation_planned",
-      "download": null,
-      "published_pages": 0
+      "status": "published",
+      "download": "en/downloads/1/AI_in_Your_Product_English_Edition_1.pdf",
+      "published_pages": 289,
+      "edition_id": "1"
     },
     {
       "language": "en",
       "kind": "ai",
-      "status": "translation_planned",
-      "download": null,
-      "published_pages": 0
+      "status": "published",
+      "download": "https://github.com/teydra/ai-in-your-product/releases/download/ai-27/stani-ki-method-ed27.zip",
+      "published_pages": 0,
+      "edition_id": "27",
+      "note": "skill folder ai-edition/, not page-matched"
     }
   ],
-  "note": "German edition 27 is published as a human edition with the recordings of its runs; the AI edition belongs to edition 26, which stays available unchanged. The English translation is planned."
+  "note": "German edition 27 and English edition 1 are published as human editions; the recordings of the runs belong to German edition 27. The AI edition (stani-ki-method, edition 27) is a skill for coding agents in ai-edition/. German edition 26 keeps its page-matched AI edition under de/ai/."
 }

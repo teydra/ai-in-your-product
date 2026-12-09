@@ -3,3 +3,5 @@
 *.png binary
 *.jpg binary
 *.zip binary
+ai-edition/test-evidence/first-take-run.json -text
+ai-edition/test-evidence/first-take.patch -text

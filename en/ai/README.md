@@ -2,10 +2,8 @@
 
 **AI in Your Product** by Stanislaus Hees.
 
-The English AI edition will provide an assistant entry point, structured knowledge, a catalogue and page references matched to the English human edition. It will be downloadable as a complete package and readable as individual files.
+The AI edition is a skill for coding agents: **[ai-edition/](../../ai-edition/)** (name `stani-ki-method`, edition 27). Start with its [README](../../ai-edition/README.md); the agent reads [SKILL.md](../../ai-edition/SKILL.md). Download: [ZIP](https://github.com/teydra/ai-in-your-product/releases/download/ai-27/stani-ki-method-ed27.zip).
 
-[Assistant entry point](START.md) · [AI pages](pages/README.md) · [Downloads](../../DOWNLOADS.md) · [Human edition](../human/README.md)
-
-Status: translation planned. The German and English books may have different page breaks; page references will identify their language and exact edition.
+It is not a translation of the book and has no page-by-page files. German edition 26 keeps its page-matched AI edition in [de/ai](../../de/ai/README.md).
 
 [English home](../README.md)

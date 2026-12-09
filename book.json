@@ -10,14 +10,14 @@
     "de": "KI ins eigene Produkt",
     "en": "AI in Your Product"
   },
-  "english_title_status": "working_translation_for_repository_setup",
+  "english_title_status": "published_english_edition_1",
   "author": "Stanislaus Hees",
   "canonical_language": "de",
   "method": {
     "name": "Stani-KI-Methode",
     "author": "Stanislaus Hees"
   },
-  "publication_status": "german_edition_27_published_english_planned",
+  "publication_status": "german_edition_27_and_english_edition_1_published",
   "languages": {
     "de": {
       "status": "published",
@@ -36,19 +36,37 @@
       "website_read_online": "https://stanislaushees.com/b/1/lesen/"
     },
     "en": {
-      "status": "translation_planned",
+      "status": "published",
       "introduction": "en/README.md",
       "human": "en/human/README.md",
       "ai": "en/ai/README.md",
       "contents": "en/human/CONTENTS.md",
-      "human_pages": "en/human/pages/README.md",
-      "ai_pages": "en/ai/pages/README.md",
+      "human_pages": null,
+      "ai_pages": null,
       "ai_start": "en/ai/START.md",
-      "complete_human_download": null,
-      "complete_ai_download": null
+      "complete_human_download": "en/downloads/1/AI_in_Your_Product_English_Edition_1.pdf",
+      "complete_ai_download": "https://github.com/teydra/ai-in-your-product/releases/download/ai-27/stani-ki-method-ed27.zip",
+      "current_edition": "1",
+      "ai_edition_folder": "ai-edition/",
+      "ai_edition_entry": "ai-edition/SKILL.md",
+      "website": "https://stanislaushees.com/b/1/en/"
     }
   },
   "published_editions": [
+    {
+      "language": "en",
+      "edition_id": "1",
+      "page_count": 289,
+      "index": "editions.json"
+    },
+    {
+      "language": "en",
+      "edition_id": "27",
+      "kind": "ai",
+      "type": "skill",
+      "name": "stani-ki-method",
+      "index": "editions.json"
+    },
     {
       "language": "de",
       "edition_id": "26",
@@ -83,5 +101,6 @@
     "language",
     "edition_id",
     "page"
-  ]
+  ],
+  "cover_en": "assets/covers/cover-en.png"
 }

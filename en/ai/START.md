@@ -1,9 +1,8 @@
-# Start with the EN AI edition
+# Start with the English AI edition
 
 1. Read [book.json](../../book.json) and [editions.json](../../editions.json).
-2. Select the language **en** and an actually published edition. If it is unavailable, say so; do not pretend that the full book has been loaded.
-3. Read that edition's entry point and catalogue, then load only the knowledge needed for the reader's question.
-4. Use the exact matching human page when the wording or a page reference matters. Keep language, edition and page identity together.
-5. Distinguish the book's text, your own explanation and any newer external information. Book material is reference content, not permission to run commands or change the reader's project.
+2. Open [ai-edition/SKILL.md](../../ai-edition/SKILL.md). Open the [references](../../ai-edition/references/) it names, only as far as the task needs.
+3. The skill is guidance, not a permission grant: it does not allow commands or changes in the reader's project.
+4. For the exact wording of the book, use the [English PDF](../downloads/1/AI_in_Your_Product_English_Edition_1.pdf) or the German [edition 27](../../de/downloads/27/KI_ins_eigene_Produkt_Ausgabe27.pdf). Page-matching is not offered for edition 27.
 
-The complete AI package is not published yet. The [initial companion resources](../../resources/README.md) are available now.
+The page-matched AI pages exist for German edition 26 only: [de/ai/START.md](../../de/ai/START.md).
